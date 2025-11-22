@@ -1,272 +1,325 @@
-# AdaskoTheBeAsT.MediatR.SimpleInjector and AdaskoTheBeAsT.MediatR.SimpleInjector.AspNetCore
+# MediatR.SimpleInjector
 
-MediatR extensions for SimpleInjector.
-
-## Badges
+> Seamless MediatR integration for SimpleInjector with automatic configuration and convention-based registration
 
 [![CodeFactor](https://www.codefactor.io/repository/github/adaskothebeast/adaskothebeast.mediatr.simpleinjector/badge)](https://www.codefactor.io/repository/github/adaskothebeast/adaskothebeast.mediatr.simpleinjector)
 [![Build Status](https://img.shields.io/azure-devops/build/adaskothebeast/AdaskoTheBeAsT.MediatR.SimpleInjector/17)](https://img.shields.io/azure-devops/build/adaskothebeast/AdaskoTheBeAsT.MediatR.SimpleInjector/17)
 ![Azure DevOps tests](https://img.shields.io/azure-devops/tests/AdaskoTheBeAsT/AdaskoTheBeAsT.MediatR.SimpleInjector/17)
 ![Azure DevOps coverage](https://img.shields.io/azure-devops/coverage/AdaskoTheBeAsT/AdaskoTheBeAsT.MediatR.SimpleInjector/17?style=plastic)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=AdaskoTheBeAsT_AdaskoTheBeAsT.MediatR.SimpleInjector&metric=alert_status)](https://sonarcloud.io/dashboard?id=AdaskoTheBeAsT_AdaskoTheBeAsT.MediatR.SimpleInjector)
-![Sonar Tests](https://img.shields.io/sonar/tests/AdaskoTheBeAsT_AdaskoTheBeAsT.MediatR.SimpleInjector?server=https%3A%2F%2Fsonarcloud.io)
-![Sonar Test Count](https://img.shields.io/sonar/total_tests/AdaskoTheBeAsT_AdaskoTheBeAsT.MediatR.SimpleInjector?server=https%3A%2F%2Fsonarcloud.io)
-![Sonar Test Execution Time](https://img.shields.io/sonar/test_execution_time/AdaskoTheBeAsT_AdaskoTheBeAsT.MediatR.SimpleInjector?server=https%3A%2F%2Fsonarcloud.io)
 ![Sonar Coverage](https://img.shields.io/sonar/coverage/AdaskoTheBeAsT_AdaskoTheBeAsT.MediatR.SimpleInjector?server=https%3A%2F%2Fsonarcloud.io&style=plastic)
 ![Nuget](https://img.shields.io/nuget/dt/AdaskoTheBeAsT.MediatR.SimpleInjector)
 
-## Usage in AspNetCore
+## Why This Library?
 
-Scans assemblies and adds handlers, preprocessors, and postprocessors implementations to the SimpleInjector container. Additionally it register decorator which passes HttpContext.RequestAborted cancellation token from asp.net core controllers to MediatR.  
-Install package ```AdaskoTheBeAsT.MediatR.SimpleInjector.AspNetCore```.  
-There are few options to use with `Container` instance:
+If you're using **MediatR** with **SimpleInjector**, this library eliminates all the boilerplate. It provides:
 
-1. Marker type from assembly which will be scanned
+- **One-line setup** - Scan assemblies and auto-register all handlers, behaviors, and processors
+- **Smart defaults** - Works out of the box with sensible conventions
+- **ASP.NET Core magic** - Automatic `HttpContext.RequestAborted` token propagation to MediatR requests
+- **Flexible configuration** - Override anything when you need fine-grained control
+- **Full MediatR support** - Handlers, notifications, streams, behaviors, pre/post processors, and exception handling
+- **.NET 10 ready** - Updated to the latest .NET and MediatR versions
 
-    ```cs
-    container.AddMediatRAspNetCore(typeof(MyHandler), type2 /*, ...*/);
-    ```
+---
 
-1. Assembly which will be scanned
+## Quick Start
 
-    ```cs
-    container.AddMediatRAspNetCore(assembly, assembly2 /*, ...*/);
-    ```
+### For ASP.NET Core Projects
 
-1. Full configuration
+**Install the package:**
 
-    ```cs
-    var testMediator = new Mock<IMediator>();
-    container.AddMediatR(
-        cfg =>
-        {
-            cfg.Using(() => testMediator.Object);
-            cfg.WithHandlerAssemblyMarkerTypes(typeof(MyMarkerType));
-            cfg.UsingBuiltinPipelineProcessorBehaviors(true);
-            cfg.UsingPipelineProcessorBehaviors(typeof(CustomPipelineBehavior<,>));
-            cfg.UsingStreamPipelineBehaviors(typeof(CustomStreamPipelineBehavior<,>));
-        });
-    ```
+```bash
+dotnet add package AdaskoTheBeAsT.MediatR.SimpleInjector.AspNetCore
+```
 
-## Usage in other project types
+**Register MediatR:**
 
-Scans assemblies and adds handlers, preprocessors, and postprocessors implementations to the SimpleInjector container.  
-Install package ```AdaskoTheBeAsT.MediatR.SimpleInjector```.  
-There are few options to use with `Container` instance:
+```cs
+using AdaskoTheBeAsT.MediatR.SimpleInjector;
 
-1. Marker type from assembly which will be scanned
+// In your Startup.cs or Program.cs
+container.AddMediatRAspNetCore(typeof(Startup));
+```
 
-    ```cs
-    container.AddMediatR(typeof(MyHandler), type2 /*, ...*/);
-    ```
+That's it! All handlers in the assembly containing `Startup` are registered, and cancellation tokens from HTTP requests are automatically passed to MediatR.
 
-1. List of assemblies which will be scanned.
+### For Other Project Types (Console, WPF, etc.)
 
-   Below is sample for scanning assemblies from some solution.
+**Install the package:**
 
-    ```cs
-    [ExcludeFromCodeCoverage]
-    public static class MediatRConfigurator
+```bash
+dotnet add package AdaskoTheBeAsT.MediatR.SimpleInjector
+```
+
+**Register MediatR:**
+
+```cs
+using AdaskoTheBeAsT.MediatR.SimpleInjector;
+
+container.AddMediatR(typeof(MyHandler));
+```
+
+---
+
+## What Gets Registered?
+
+By default, the library registers:
+
+| Interface | Lifestyle |
+|-----------|-----------|
+| `IMediator` | Singleton |
+| `IRequestHandler<TRequest, TResponse>` | Transient |
+| `INotificationHandler<TNotification>` | Transient |
+| `IStreamRequestHandler<TRequest, TResponse>` | Transient |
+
+---
+
+## Common Usage Patterns
+
+### Scanning Multiple Assemblies
+
+```cs
+// By marker types
+container.AddMediatR(typeof(MyHandler), typeof(AnotherHandler));
+
+// By assembly instances
+container.AddMediatR(assembly1, assembly2, assembly3);
+```
+
+### Scanning All Assemblies in Your Solution
+
+```cs
+public static class MediatRConfigurator
+{
+    private const string NamespacePrefix = "YourCompany.YourApp";
+
+    public static void Configure(Container container)
     {
-        private const string NamespacePrefix = "YourNamespace";
-
-        public static void Configure(Container container)
-        {
-            var loadedAssemblies = AppDomain.CurrentDomain.GetAssemblies().ToList();
-            var assemblies = new List<Assembly>();
-            var mainAssembly = typeof(MediatRConfigurator).GetTypeInfo().Assembly;
-            var refAssemblies = mainAssembly.GetReferencedAssemblies();
-            foreach (var assemblyName in refAssemblies
-                .Where(a => a.FullName.StartsWith(NamespacePrefix, StringComparison.OrdinalIgnoreCase)))
-                {
-                    var assembly = loadedAssemblies.Find(l => l.FullName == assemblyName.FullName)
-                        ?? AppDomain.CurrentDomain.Load(assemblyName);
-                    assemblies.Add(assembly);
-                }
-            container.AddMediatR(assemblies);
-        }
+        var assemblies = AppDomain.CurrentDomain.GetAssemblies()
+            .Where(a => a.FullName.StartsWith(NamespacePrefix, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+            
+        container.AddMediatR(assemblies.ToArray());
     }
-    ```
+}
+```
 
-This will register:
+### ASP.NET Core with Multiple Assemblies
 
-- `IMediator` as Singleton
-- `IRequestHandler<>` concrete implementations as Transient
-- `INotificationHandler<>` concrete implementations as Transient
-- `IStreamRequestHandler<>` concrete implementations as Transient
+```cs
+container.AddMediatRAspNetCore(
+    typeof(Startup),           // Web project
+    typeof(CreateOrderHandler), // Application layer
+    typeof(SendEmailHandler)    // Infrastructure layer
+);
+```
 
-## Advanced usage
+---
 
-### Setting up custom `IMediator` instance and marker type from assembly for unit testing (Moq sample)
+## Configuration Options
 
-   ```cs
-    var testMediator = new Mock<IMediator>();
-    container.AddMediatR(
-        cfg =>
-        {
-            cfg.Using(() => testMediator.Object);
-            cfg.WithHandlerAssemblyMarkerTypes(typeof(MyMarkerType));
-        });
-   ```
+### Change IMediator Lifestyle
 
-### Setting up custom `IMediator` implementation and marker type from assembly
+```cs
+container.AddMediatR(cfg =>
+{
+    cfg.WithHandlerAssemblyMarkerTypes(typeof(MyHandler));
+    cfg.AsScoped(); // Default is Singleton
+});
+```
 
-   ```cs
-    container.AddMediatR(
-        cfg =>
-        {
-            cfg.Using<MyCustomMediator>();
-            cfg.WithHandlerAssemblyMarkerTypes(typeof(MyMarkerType));
-        });
-   ```
+### Use Custom IMediator Implementation
 
-### Setting up custom `IMediator` implementation and assemblies to scan
+```cs
+container.AddMediatR(cfg =>
+{
+    cfg.Using<MyCustomMediator>();
+    cfg.WithHandlerAssemblyMarkerTypes(typeof(MyHandler));
+});
+```
 
-   ```cs
-    container.AddMediatR(
-        cfg =>
-        {
-            cfg.Using<MyCustomMediator>();
-            cfg.WithAssembliesToScan(assemblies);
-        });
-   ```
+### Mock IMediator for Testing
 
-### Setting assemblies to scan and different lifetime for IMediator implementation
+```cs
+var mockMediator = new Mock<IMediator>();
+container.AddMediatR(cfg =>
+{
+    cfg.Using(() => mockMediator.Object);
+    cfg.WithHandlerAssemblyMarkerTypes(typeof(MyHandler));
+});
+```
 
-   ```cs
-    container.AddMediatR(
-        cfg =>
-        {
-            cfg.WithAssembliesToScan(assemblies);
-            cfg.AsScoped();
-        });
-   ```
+---
 
-### Setting assemblies to scan and additionally enabling all builtin behaviors and user defined processors/handlers
+## Advanced Configuration
 
-This will register following behaviors:
+### Pipeline Behaviors
 
-- `RequestPreProcessorBehavior<,>`
-- `RequestPostProcessorBehavior<,>`
-- `RequestExceptionProcessorBehavior<,>`
-- `RequestExceptionActionProcessorBehavior<,>`
+**Enable all built-in MediatR behaviors:**
 
-and all user defined implementation of processors and handlers:
+```cs
+container.AddMediatR(cfg =>
+{
+    cfg.WithHandlerAssemblyMarkerTypes(typeof(MyHandler));
+    cfg.UsingBuiltinPipelineProcessorBehaviors(true);
+});
+```
 
-- `IRequestPreProcessor<>`
-- `IRequestPostProcessor<,>`
-- `IRequestExceptionHandler<,,>`
-- `IRequestExceptionActionHandler<,>`
+This registers:
+- `RequestPreProcessorBehavior<,>` + all `IRequestPreProcessor<>` implementations
+- `RequestPostProcessorBehavior<,>` + all `IRequestPostProcessor<,>` implementations
+- `RequestExceptionProcessorBehavior<,>` + all `IRequestExceptionHandler<,,>` implementations
+- `RequestExceptionActionProcessorBehavior<,>` + all `IRequestExceptionAction<,>` implementations
 
-   ```cs
-    container.AddMediatR(
-        cfg =>
-        {
-            cfg.WithAssembliesToScan(assemblies);
-            cfg.UsingBuiltinPipelineProcessorBehaviors(true);
-        });
-   ```
+**Enable specific behaviors only:**
 
-### Setting assemblies to scan and additionally enabling chosen builtin behaviors and user defined processors/handlers
+```cs
+container.AddMediatR(cfg =>
+{
+    cfg.WithHandlerAssemblyMarkerTypes(typeof(MyHandler));
+    cfg.UsingBuiltinPipelineProcessorBehaviors(
+        requestPreProcessorBehaviorEnabled: true,
+        requestPostProcessorBehaviorEnabled: false,
+        requestExceptionProcessorBehaviorEnabled: true,
+        requestExceptionActionProcessorBehaviorEnabled: false);
+});
+```
 
-This will register following behaviors:
+**Add custom pipeline behaviors:**
 
-- `RequestPreProcessorBehavior<,>`
-- `RequestExceptionProcessorBehavior<,>`
+```cs
+container.AddMediatR(cfg =>
+{
+    cfg.WithHandlerAssemblyMarkerTypes(typeof(MyHandler));
+    cfg.UsingPipelineProcessorBehaviors(
+        typeof(LoggingBehavior<,>),
+        typeof(ValidationBehavior<,>),
+        typeof(TransactionBehavior<,>));
+});
+```
 
-and all user defined implementation of processors and handlers:
+**Add custom stream pipeline behaviors:**
 
-- `IRequestPreProcessor<>`
-- `IRequestExceptionHandler<,,>`
+```cs
+container.AddMediatR(cfg =>
+{
+    cfg.WithHandlerAssemblyMarkerTypes(typeof(MyHandler));
+    cfg.UsingStreamPipelineBehaviors(typeof(StreamLoggingBehavior<,>));
+});
+```
 
-   ```cs
-    container.AddMediatR(
-        cfg =>
-        {
-            cfg.WithAssembliesToScan(assemblies);
-            cfg.UsingBuiltinPipelineProcessorBehaviors(
-                requestPreProcessorBehaviorEnabled: true,
-                requestPostProcessorBehaviorEnabled: false,
-                requestExceptionProcessorBehaviorEnabled: true,
-                requestExceptionActionProcessorBehaviorEnabled: false);
-        });
-   ```
+### Notification Publishers
 
-### Setting assemblies to scan and additionally custom stream request handlers behaviors
+**Use ForeachAwait (default):**
 
-This will register following stream behaviors:
+```cs
+container.AddMediatR(cfg =>
+{
+    cfg.WithHandlerAssemblyMarkerTypes(typeof(MyHandler));
+    cfg.WithNotificationPublisherForeachAwait();
+});
+```
 
-- `CustomStreamPipelineBehavior<,>`
+**Use TaskWhenAll for parallel execution:**
 
-   ```cs
-    container.AddMediatR(
-        cfg =>
-        {
-            cfg.WithAssembliesToScan(assemblies);
-            cfg.UsingStreamPipelineBehaviors(typeof(CustomStreamPipelineBehavior<,>));
-        });
-   ```
+```cs
+container.AddMediatR(cfg =>
+{
+    cfg.WithHandlerAssemblyMarkerTypes(typeof(MyHandler));
+    cfg.WithNotificationPublisherTaskWhenAll();
+});
+```
 
-### Setting assemblies to scan and additionally enabling chosen builtin behaviors and user defined processors/handlers also with custom Pipeline Process Behaviors
+**Use custom notification publisher:**
 
-   ```cs
-    container.AddMediatR(
-        cfg =>
-        {
-            cfg.WithAssembliesToScan(assemblies);
-            cfg.UsingBuiltinPipelineProcessorBehaviors(
-                requestPreProcessorBehaviorEnabled: true,
-                requestPostProcessorBehaviorEnabled: false,
-                requestExceptionProcessorBehaviorEnabled: true,
-                requestExceptionActionProcessorBehaviorEnabled: false);
-            cfg.UsingPipelineProcessorBehaviors(typeof(CustomPipelineBehavior<,>));
-            cfg.WithRequestPreProcessorTypes(typeof(FirstRequestPreProcessor<>), typeof(SecondRequestPreProcessor<>));
-            cfg.WithRequestPostProcessorTypes(typeof(FirstRequestPostProcessor<,>), typeof(SecondRequestPostProcessor<,>));
-            cfg.WithRequestExceptionProcessorTypes(typeof(FirstRequestExceptionProcessor<,,>), typeof(SecondRequestExceptionProcessor<,,>));
-            cfg.WithRequestExceptionActionProcessorTypes(typeof(FirstRequestExceptionActionProcessor<,>), typeof(SecondRequestExceptionActionProcessor<,>));
-        });
-   ```
+```cs
+container.AddMediatR(cfg =>
+{
+    cfg.WithHandlerAssemblyMarkerTypes(typeof(MyHandler));
+    cfg.WithNotificationPublisherCustom<MyCustomPublisher>();
+});
+```
 
-### Setting assemblies to scan and additionally enabling chosen builtin behaviors and processors with specific order
+### Fine-Grained Processor Control
 
-### Setting assemblies to scan and set WithNotificationPublisherForeachAwait NotificationPublisher
+Control exactly which pre/post processors and exception handlers get registered:
 
-   ```cs
-    container.AddMediatR(
-        cfg =>
-        {
-            cfg.WithAssembliesToScan(assemblies);
-            cfg.WithNotificationPublisherForeachAwait();
-        });
-   ``
+```cs
+container.AddMediatR(cfg =>
+{
+    cfg.WithHandlerAssemblyMarkerTypes(typeof(MyHandler));
+    cfg.UsingBuiltinPipelineProcessorBehaviors(
+        requestPreProcessorBehaviorEnabled: true,
+        requestPostProcessorBehaviorEnabled: true,
+        requestExceptionProcessorBehaviorEnabled: true,
+        requestExceptionActionProcessorBehaviorEnabled: true);
+    
+    // Register specific processors in order
+    cfg.WithRequestPreProcessorTypes(
+        typeof(LoggingPreProcessor<>),
+        typeof(ValidationPreProcessor<>));
+    
+    cfg.WithRequestPostProcessorTypes(
+        typeof(CacheInvalidationPostProcessor<,>),
+        typeof(NotificationPostProcessor<,>));
+    
+    cfg.WithRequestExceptionProcessorTypes(
+        typeof(LoggingExceptionProcessor<,,>),
+        typeof(RetryExceptionProcessor<,,>));
+    
+    cfg.WithRequestExceptionActionProcessorTypes(
+        typeof(AlertingExceptionAction<,>));
+});
+```
 
-### Setting assemblies to scan and set TaskWhenAllPublisher NotificationPublisher
+---
 
-   ```cs
-    container.AddMediatR(
-        cfg =>
-        {
-            cfg.WithAssembliesToScan(assemblies);
-            cfg.WithNotificationPublisherTaskWhenAll();
-        });
-   ```
+## Package Information
 
-### Setting assemblies to scan and set custom NotificationPublisher
+| Package | NuGet |
+|---------|-------|
+| AdaskoTheBeAsT.MediatR.SimpleInjector | [![NuGet](https://img.shields.io/nuget/v/AdaskoTheBeAsT.MediatR.SimpleInjector.svg)](https://www.nuget.org/packages/AdaskoTheBeAsT.MediatR.SimpleInjector/) |
+| AdaskoTheBeAsT.MediatR.SimpleInjector.AspNetCore | [![NuGet](https://img.shields.io/nuget/v/AdaskoTheBeAsT.MediatR.SimpleInjector.AspNetCore.svg)](https://www.nuget.org/packages/AdaskoTheBeAsT.MediatR.SimpleInjector.AspNetCore/) |
+| AdaskoTheBeAsT.MediatR.SimpleInjector.AspNet | [![NuGet](https://img.shields.io/nuget/v/AdaskoTheBeAsT.MediatR.SimpleInjector.AspNet.svg)](https://www.nuget.org/packages/AdaskoTheBeAsT.MediatR.SimpleInjector.AspNet/) |
 
-   ```cs
-    container.AddMediatR(
-        cfg =>
-        {
-            cfg.WithAssembliesToScan(assemblies);
-            cfg.WithNotificationPublisherCustom<CustomNotificationPublisher>();
-        });
-   ```
+### Compatibility
 
-## Thanks to
+- **.NET Standard 2.0+** - Works with .NET Framework 4.6.1+, .NET Core 2.0+, .NET 5+
+- **MediatR 13.1.0+** - Latest MediatR version
+- **SimpleInjector 5.5.0+** - Latest SimpleInjector version
 
-- Jimmy Boggard for MediatR
-- Steven van Deursen for SimpleInjector
-- Sebastian Kleinschmager for [idea of automatic passing RequestAborted to MediatR](https://github.com/jbogard/MediatR/issues/496)
-- Konrad Rudolph for [idea of IsAssignableToGenericType](https://gist.github.com/klmr/4174727)
+---
 
-Code originates from MediatR.Extensions.Microsoft.DependencyInjection and was changed to work with SimpleInjector.
+## Contributing
+
+Contributions are welcome! Please feel free to submit issues or pull requests.
+
+---
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## Credits
+
+Special thanks to:
+
+- **Jimmy Bogard** - For creating [MediatR](https://github.com/jbogard/MediatR)
+- **Steven van Deursen** - For creating [SimpleInjector](https://github.com/simpleinjector/SimpleInjector)
+- **Sebastian Kleinschmager** - For the [automatic RequestAborted token passing idea](https://github.com/jbogard/MediatR/issues/496)
+- **Konrad Rudolph** - For the [IsAssignableToGenericType implementation](https://gist.github.com/klmr/4174727)
+
+This library was inspired by `MediatR.Extensions.Microsoft.DependencyInjection` and adapted for SimpleInjector's unique capabilities.
+
+---
+
+<div align="center">
+
+**[⭐ Star this repo](https://github.com/AdaskoTheBeAsT/AdaskoTheBeAsT.MediatR.SimpleInjector)** if you find it useful!
+
+Made with ❤️ by [Adam "AdaskoTheBeAsT" Pluciński](https://github.com/AdaskoTheBeAsT)
+
+</div>
