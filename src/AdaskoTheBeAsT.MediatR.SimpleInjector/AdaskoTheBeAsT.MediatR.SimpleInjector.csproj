@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <Import Project="..\..\SharedVersion.props" />
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0</TargetFrameworks>
     <ProjectGuid>520F99E1-0C2D-4D06-AFAF-EC4AE2CB96C4</ProjectGuid>
