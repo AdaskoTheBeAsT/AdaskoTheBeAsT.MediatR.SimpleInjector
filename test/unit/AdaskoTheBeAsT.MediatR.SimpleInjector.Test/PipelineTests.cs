@@ -823,7 +823,7 @@ public class PipelineTests(ITestOutputHelper output)
     }
 #pragma warning restore S1144
 
-#pragma warning disable S1144
+#pragma warning disable S1144, MA0182
     internal sealed class PingPongGenericExceptionAction : IRequestExceptionAction<Ping, Exception>
     {
         private readonly Logger _output;
@@ -837,9 +837,9 @@ public class PipelineTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
     }
-#pragma warning restore S1144
+#pragma warning restore S1144, MA0182
 
-#pragma warning disable S1144
+#pragma warning disable S1144, MA0182
     internal sealed class PingPongApplicationExceptionAction : IRequestExceptionAction<Ping, ApplicationException>
     {
         private readonly Logger _output;
@@ -853,9 +853,9 @@ public class PipelineTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
     }
-#pragma warning restore S1144
+#pragma warning restore S1144, MA0182
 
-#pragma warning disable S1144
+#pragma warning disable S1144, MA0182
     internal sealed class PingPongExceptionActionForType1 : IRequestExceptionAction<Ping, SystemException>
     {
         private readonly Logger _output;
@@ -869,9 +869,9 @@ public class PipelineTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
     }
-#pragma warning restore S1144
+#pragma warning restore S1144, MA0182
 
-#pragma warning disable S1144
+#pragma warning disable S1144, MA0182
     internal sealed class PingPongExceptionActionForType2 : IRequestExceptionAction<Ping, SystemException>
     {
         private readonly Logger _output;
@@ -885,9 +885,9 @@ public class PipelineTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
     }
-#pragma warning restore S1144
+#pragma warning restore S1144, MA0182
 
-#pragma warning disable S1144
+#pragma warning disable S1144, MA0182
     internal sealed class PingPongExceptionHandlerForType : IRequestExceptionHandler<Ping, Pong, ApplicationException>
     {
         public Task Handle(Ping request, ApplicationException exception, RequestExceptionHandlerState<Pong> state, CancellationToken cancellationToken)
@@ -897,9 +897,9 @@ public class PipelineTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
     }
-#pragma warning restore S1144
+#pragma warning restore S1144, MA0182
 
-#pragma warning disable S1144
+#pragma warning disable S1144, MA0182
     internal sealed class PingPongGenericExceptionHandler : IRequestExceptionHandler<Ping, Pong, Exception>
     {
         private readonly Logger _output;
@@ -913,6 +913,6 @@ public class PipelineTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
     }
-#pragma warning restore S1144
+#pragma warning restore S1144, MA0182
 }
 #pragma warning restore CA1812,MA0051

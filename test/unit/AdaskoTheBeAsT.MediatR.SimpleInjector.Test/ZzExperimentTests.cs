@@ -46,9 +46,11 @@ public class ZzExperimentTests
             => Task.FromResult(new ExpGenericResponse<T> { Value = request.Value });
     }
 
+#pragma warning disable MA0206, RCS1251 // Keep the empty request fixture in the conventional multi-line form.
     internal sealed class ExpNestedRequest : IRequest<ExpGenericResponse<ExpEntity>>
     {
     }
+#pragma warning restore MA0206, RCS1251
 
     internal sealed class ExpNestedResponseBehavior<TRequest, TResponse>
         : IPipelineBehavior<TRequest, ExpGenericResponse<TResponse>>
@@ -65,10 +67,12 @@ public class ZzExperimentTests
         }
     }
 
+#pragma warning disable MA0053 // The entity is a base-type constraint in these generic test fixtures.
     internal class ExpEntity
     {
         public int Id { get; set; }
     }
+#pragma warning restore MA0053
 
     internal sealed class ExpConstrainedRequest<T> : IRequest<string>
         where T : ExpEntity
@@ -76,10 +80,12 @@ public class ZzExperimentTests
         public List<T>? Items { get; set; }
     }
 
+#pragma warning disable MA0182 // MediatR discovers this handler through assembly scanning.
     internal sealed class ExpConstrainedHandler<T> : IRequestHandler<ExpConstrainedRequest<T>, string>
         where T : ExpEntity
     {
         public Task<string> Handle(ExpConstrainedRequest<T> request, CancellationToken cancellationToken)
             => Task.FromResult(typeof(T).Name);
     }
+#pragma warning restore MA0182
 }

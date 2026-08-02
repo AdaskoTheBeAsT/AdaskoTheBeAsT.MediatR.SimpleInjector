@@ -332,6 +332,7 @@ public static class ContainerExtension
         container.Collection.Register(typeof(IStreamPipelineBehavior<,>), serviceConfig.StreamPipelineBehaviorTypes);
     }
 
+#pragma warning disable S107 // These parameters reflect the registration inputs and are all required.
     private static void RegisterBehaviorsAndProcessors(
         Container container,
         Assembly[] uniqueAssemblies,
@@ -364,6 +365,7 @@ public static class ContainerExtension
             container.Collection.Register(processorType, Enumerable.Empty<Type>());
         }
     }
+#pragma warning restore S107
 
     private static void RegisterIncludingGenericTypeDefinitions(
         Container container,

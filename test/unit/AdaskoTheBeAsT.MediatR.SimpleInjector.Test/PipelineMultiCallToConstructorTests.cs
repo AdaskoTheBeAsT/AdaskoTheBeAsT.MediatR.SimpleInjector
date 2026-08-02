@@ -212,7 +212,7 @@ public class PipelineMultiCallToConstructorTests(ITestOutputHelper output)
         public string? Message { get; set; }
     }
 
-#pragma warning disable S1144
+#pragma warning disable S1144, MA0182
     internal sealed class ConstructorTestHandler : IRequestHandler<ConstructorTestRequest, ConstructorTestResponse>
     {
         private readonly Logger _logger;
@@ -228,6 +228,6 @@ public class PipelineMultiCallToConstructorTests(ITestOutputHelper output)
             return Task.FromResult(new ConstructorTestResponse { Message = request.Message + " ConstructorPong" });
         }
     }
-#pragma warning restore S1144
+#pragma warning restore S1144, MA0182
 }
 #pragma warning restore CA1812
