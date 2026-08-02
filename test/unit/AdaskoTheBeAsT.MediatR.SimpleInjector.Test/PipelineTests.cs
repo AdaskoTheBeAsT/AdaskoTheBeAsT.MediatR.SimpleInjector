@@ -9,7 +9,9 @@ using MediatR.Pipeline;
 using Microsoft.Extensions.Logging;
 using SimpleInjector;
 using Xunit;
+#if NET462_OR_GREATER
 using Xunit.Abstractions;
+#endif
 
 namespace AdaskoTheBeAsT.MediatR.SimpleInjector.Test;
 
@@ -56,7 +58,12 @@ public class PipelineTests(ITestOutputHelper output)
         var mediator = container.GetInstance<IMediator>();
 
 #pragma warning disable CC0021 // Use nameof
+#if NET8_0_OR_GREATER
+        var response = await mediator.Send(new Ping { Message = "Ping" }, TestContext.Current.CancellationToken);
+#endif
+#if NET462_OR_GREATER
         var response = await mediator.Send(new Ping { Message = "Ping" });
+#endif
 #pragma warning restore CC0021 // Use nameof
 
         response.Message.Should().Be("Ping Pong");
@@ -118,7 +125,12 @@ public class PipelineTests(ITestOutputHelper output)
         var mediator = container.GetInstance<IMediator>();
 
 #pragma warning disable CC0021 // Use nameof
+#if NET8_0_OR_GREATER
+        var response = await mediator.Send(new Ping { Message = "Ping" }, TestContext.Current.CancellationToken);
+#endif
+#if NET462_OR_GREATER
         var response = await mediator.Send(new Ping { Message = "Ping" });
+#endif
 #pragma warning restore CC0021 // Use nameof
 
         response.Message.Should().Be("Ping Pong");
@@ -177,7 +189,12 @@ public class PipelineTests(ITestOutputHelper output)
         var mediator = container.GetInstance<IMediator>();
 
 #pragma warning disable CC0021 // Use nameof
+#if NET8_0_OR_GREATER
+        var response = await mediator.Send(new Ping { Message = "Ping" }, TestContext.Current.CancellationToken);
+#endif
+#if NET462_OR_GREATER
         var response = await mediator.Send(new Ping { Message = "Ping" });
+#endif
 #pragma warning restore CC0021 // Use nameof
 
         response.Message.Should().Be("Ping Pong");
@@ -242,7 +259,12 @@ public class PipelineTests(ITestOutputHelper output)
         var mediator = container.GetInstance<IMediator>();
 
 #pragma warning disable CC0021 // Use nameof
+#if NET8_0_OR_GREATER
+        var response = await mediator.Send(new Ping { Message = "Ping" }, TestContext.Current.CancellationToken);
+#endif
+#if NET462_OR_GREATER
         var response = await mediator.Send(new Ping { Message = "Ping" });
+#endif
 #pragma warning restore CC0021 // Use nameof
 
         response.Message.Should().Be("Ping Pong");
@@ -313,7 +335,12 @@ public class PipelineTests(ITestOutputHelper output)
         var mediator = container.GetInstance<IMediator>();
 
 #pragma warning disable CC0021 // Use nameof
+#if NET8_0_OR_GREATER
+        var response = await mediator.Send(new Ping { Message = "Ping" }, TestContext.Current.CancellationToken);
+#endif
+#if NET462_OR_GREATER
         var response = await mediator.Send(new Ping { Message = "Ping" });
+#endif
 #pragma warning restore CC0021 // Use nameof
 
         response.Message.Should().Be("Ping Pong");
@@ -475,7 +502,12 @@ public class PipelineTests(ITestOutputHelper output)
         var mediator = container.GetInstance<IMediator>();
 
 #pragma warning disable CC0021 // Use nameof
+#if NET8_0_OR_GREATER
+        var response = await mediator.Send(new Ping { Message = "Ping" }, TestContext.Current.CancellationToken);
+#endif
+#if NET462_OR_GREATER
         var response = await mediator.Send(new Ping { Message = "Ping" });
+#endif
 #pragma warning restore CC0021 // Use nameof
 
         response.Message.Should().Be("Ping Pong");
@@ -492,7 +524,12 @@ public class PipelineTests(ITestOutputHelper output)
         logger.Messages.Clear();
 
 #pragma warning disable CC0021 // Use nameof
+#if NET8_0_OR_GREATER
+        var zingResponse = await mediator.Send(new Zing { Message = "Zing" }, TestContext.Current.CancellationToken);
+#endif
+#if NET462_OR_GREATER
         var zingResponse = await mediator.Send(new Zing { Message = "Zing" });
+#endif
 #pragma warning restore CC0021 // Use nameof
 
         zingResponse.Message.Should().Be("Zing Zong");
@@ -786,7 +823,7 @@ public class PipelineTests(ITestOutputHelper output)
     }
 #pragma warning restore S1144
 
-#pragma warning disable S1144
+#pragma warning disable S1144, MA0182
     internal sealed class PingPongGenericExceptionAction : IRequestExceptionAction<Ping, Exception>
     {
         private readonly Logger _output;
@@ -800,9 +837,9 @@ public class PipelineTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
     }
-#pragma warning restore S1144
+#pragma warning restore S1144, MA0182
 
-#pragma warning disable S1144
+#pragma warning disable S1144, MA0182
     internal sealed class PingPongApplicationExceptionAction : IRequestExceptionAction<Ping, ApplicationException>
     {
         private readonly Logger _output;
@@ -816,9 +853,9 @@ public class PipelineTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
     }
-#pragma warning restore S1144
+#pragma warning restore S1144, MA0182
 
-#pragma warning disable S1144
+#pragma warning disable S1144, MA0182
     internal sealed class PingPongExceptionActionForType1 : IRequestExceptionAction<Ping, SystemException>
     {
         private readonly Logger _output;
@@ -832,9 +869,9 @@ public class PipelineTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
     }
-#pragma warning restore S1144
+#pragma warning restore S1144, MA0182
 
-#pragma warning disable S1144
+#pragma warning disable S1144, MA0182
     internal sealed class PingPongExceptionActionForType2 : IRequestExceptionAction<Ping, SystemException>
     {
         private readonly Logger _output;
@@ -848,9 +885,9 @@ public class PipelineTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
     }
-#pragma warning restore S1144
+#pragma warning restore S1144, MA0182
 
-#pragma warning disable S1144
+#pragma warning disable S1144, MA0182
     internal sealed class PingPongExceptionHandlerForType : IRequestExceptionHandler<Ping, Pong, ApplicationException>
     {
         public Task Handle(Ping request, ApplicationException exception, RequestExceptionHandlerState<Pong> state, CancellationToken cancellationToken)
@@ -860,9 +897,9 @@ public class PipelineTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
     }
-#pragma warning restore S1144
+#pragma warning restore S1144, MA0182
 
-#pragma warning disable S1144
+#pragma warning disable S1144, MA0182
     internal sealed class PingPongGenericExceptionHandler : IRequestExceptionHandler<Ping, Pong, Exception>
     {
         private readonly Logger _output;
@@ -876,6 +913,6 @@ public class PipelineTests(ITestOutputHelper output)
             return Task.CompletedTask;
         }
     }
-#pragma warning restore S1144
+#pragma warning restore S1144, MA0182
 }
 #pragma warning restore CA1812,MA0051

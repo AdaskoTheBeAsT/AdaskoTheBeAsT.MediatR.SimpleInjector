@@ -1,5 +1,7 @@
 using System;
 using AwesomeAssertions;
+using MediatR;
+using Microsoft.Extensions.DependencyInjection;
 using SimpleInjector;
 using Xunit;
 
@@ -7,6 +9,20 @@ namespace AdaskoTheBeAsT.MediatR.SimpleInjector.Test;
 
 public class ContainerExtensionTests
 {
+    [Fact]
+    public void ShouldResolveMediatorSenderAndPublisher()
+    {
+        using var container = new Container();
+        container.AddMediatR(Type.EmptyTypes);
+
+        var mediator = container.GetInstance<IMediator>();
+        container.GetInstance<ISender>().Should().BeSameAs(mediator);
+        container.GetInstance<IPublisher>().Should().BeSameAs(mediator);
+        container.GetInstance<MediatRServiceConfiguration>().Should().NotBeNull();
+        container.GetInstance<INotificationPublisher>().Should().NotBeNull();
+        container.GetInstance<IServiceProvider>().Should().NotBeNull();
+    }
+
     [Fact]
     public void ShouldThrowExceptionWhenNullContainerPassed()
     {

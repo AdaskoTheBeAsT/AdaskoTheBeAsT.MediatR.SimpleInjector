@@ -107,6 +107,11 @@ public class MediatRSimpleInjectorConfiguration
     public Type NotificationPublisherType { get; private set; }
 
     /// <summary>
+    /// Custom instance of <see cref="INotificationPublisher"/>.
+    /// </summary>
+    public INotificationPublisher? NotificationPublisher { get; private set; }
+
+    /// <summary>
     /// Custom implementations of <see cref="IRequestPreProcessor{TRequest}"/>.
     /// </summary>
     public ICollection<Type> RequestPreProcessorTypes { get; private set; }
@@ -384,6 +389,7 @@ public class MediatRSimpleInjectorConfiguration
     public MediatRSimpleInjectorConfiguration WithNotificationPublisherForeachAwait()
     {
         NotificationPublisherType = typeof(ForeachAwaitPublisher);
+        NotificationPublisher = null;
         return this;
     }
 
@@ -395,6 +401,7 @@ public class MediatRSimpleInjectorConfiguration
     public MediatRSimpleInjectorConfiguration WithNotificationPublisherTaskWhenAll()
     {
         NotificationPublisherType = typeof(TaskWhenAllPublisher);
+        NotificationPublisher = null;
         return this;
     }
 
@@ -407,6 +414,18 @@ public class MediatRSimpleInjectorConfiguration
         where T : INotificationPublisher
     {
         NotificationPublisherType = typeof(T);
+        NotificationPublisher = null;
+        return this;
+    }
+
+    /// <summary>
+    /// Setup a custom <see cref="INotificationPublisher"/> instance.
+    /// </summary>
+    /// <param name="notificationPublisher">The notification publisher instance.</param>
+    /// <returns>The updated configuration.</returns>
+    public MediatRSimpleInjectorConfiguration WithNotificationPublisher(INotificationPublisher notificationPublisher)
+    {
+        NotificationPublisher = notificationPublisher ?? throw new ArgumentNullException(nameof(notificationPublisher));
         return this;
     }
 

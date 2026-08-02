@@ -6,7 +6,9 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using SimpleInjector;
 using Xunit;
+#if NET462_OR_GREATER
 using Xunit.Abstractions;
+#endif
 
 namespace AdaskoTheBeAsT.MediatR.SimpleInjector.Test;
 
@@ -44,7 +46,12 @@ public sealed class DerivingRequestsTests
     public async Task ShouldReturnPingPongAsync()
     {
 #pragma warning disable CC0021 // Use nameof
+#if NET8_0_OR_GREATER
+        var pong = await _mediator.Send(new Ping { Message = "Ping" }, TestContext.Current.CancellationToken);
+#endif
+#if NET462_OR_GREATER
         var pong = await _mediator.Send(new Ping { Message = "Ping" });
+#endif
 #pragma warning restore CC0021 // Use nameof
         pong.Message.Should().Be("Ping Pong");
     }
@@ -53,7 +60,12 @@ public sealed class DerivingRequestsTests
     public async Task ShouldReturnDerivedPingPongAsync()
     {
 #pragma warning disable CC0021 // Use nameof
+#if NET8_0_OR_GREATER
+        var pong = await _mediator.Send(new DerivedPing { Message = "Ping" }, TestContext.Current.CancellationToken);
+#endif
+#if NET462_OR_GREATER
         var pong = await _mediator.Send(new DerivedPing { Message = "Ping" });
+#endif
 #pragma warning restore CC0021 // Use nameof
         pong.Message.Should().Be("DerivedPing Pong");
     }
