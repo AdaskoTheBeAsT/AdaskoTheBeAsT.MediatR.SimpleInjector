@@ -291,6 +291,43 @@ container.AddMediatR(cfg =>
 
 ---
 
+## Running Tests Locally
+
+```bash
+dotnet test
+```
+
+The test suite needs a MediatR license key. MediatR resolves it from the environment
+(`MEDIATR_LICENSE_KEY`, then the shared `LUCKYPENNY_LICENSE_KEY`) unless a key is passed explicitly
+via `WithLicenseKey(...)`. In CI the value comes from the `MEDIATR_LICENSE_KEY` GitHub secret
+(see `.github/workflows/ci.yml`).
+
+To supply it locally, copy the template and fill in your key:
+
+```bash
+cp .env.example .env
+```
+
+```dotenv
+MEDIATR_LICENSE_KEY=your-license-key
+```
+
+`.env` is git ignored, so the key never lands in the repository. A module initializer in the test
+projects (`test/TestEnvironment.cs`, linked into every test project) uses
+[dotenv.net](https://github.com/bolorundurowb/dotenv.net) to probe upwards from the test output
+directory for the nearest `.env` and exports every `KEY=VALUE` entry into the test process before
+the first mediator is resolved. Variables that are already set in the environment are never
+overwritten, so CI values always win over the file.
+
+This works the same for `dotnet test` and for the test runners in Visual Studio, Rider, and VS Code.
+If you prefer not to keep a file in the working tree, set a user-level environment variable instead
+(`setx MEDIATR_LICENSE_KEY "your-license-key"` on Windows) and restart your IDE or shell.
+
+Because the test projects also target .NET Framework (net462 - net481), the suite has to be run on
+Windows.
+
+---
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit issues or pull requests.
