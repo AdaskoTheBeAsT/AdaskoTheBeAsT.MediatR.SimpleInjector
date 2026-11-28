@@ -374,7 +374,8 @@ public class PipelineTests(ITestOutputHelper output)
                     Message = "Ping",
 #pragma warning restore CC0021 // Use nameof
                     ThrowAction = msg => throw new Exception(msg.Message + " Thrown"),
-                });
+                },
+                TestContext.Current.CancellationToken);
 #pragma warning restore S3626 // Jump statements should not be redundant
 
         await action.Should().ThrowAsync<Exception>();
@@ -428,7 +429,8 @@ public class PipelineTests(ITestOutputHelper output)
                     Message = "Ping",
 #pragma warning restore CC0021 // Use nameof
                     ThrowAction = msg => throw new SystemException(msg.Message + " Thrown"),
-                });
+                },
+                TestContext.Current.CancellationToken);
 #pragma warning restore S3626 // Jump statements should not be redundant
 
         await action.Should().ThrowAsync<SystemException>();
