@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>netstandard2.0</TargetFrameworks>
+    <TargetFrameworks>net11.0;net10.0;net481;net48;net472;netstandard2.0</TargetFrameworks>
     <ProjectGuid>520F99E1-0C2D-4D06-AFAF-EC4AE2CB96C4</ProjectGuid>
   </PropertyGroup>
 
@@ -20,7 +20,7 @@
     <Copyright>Adam "AdaskoTheBeAsT" Pluciński</Copyright>
     <PackageTags>MediatR;SimpleInjector</PackageTags>
     <PackageReleaseNotes>
-      - update to .net 10
+      - update to .net 11
     </PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
@@ -31,7 +31,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MediatR" Version="[14.2.0,15.0.0)" />
+    <PackageReference Include="MediatR" Version="[15.0.0,16.0.0)" />
     <PackageReference Include="SimpleInjector" Version="[5.6.0,6.0.0)" />
   </ItemGroup>
 

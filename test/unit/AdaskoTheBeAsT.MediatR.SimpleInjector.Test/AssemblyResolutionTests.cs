@@ -7,9 +7,6 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using SimpleInjector;
 using Xunit;
-#if NET462_OR_GREATER
-using Xunit.Abstractions;
-#endif
 using static AdaskoTheBeAsT.MediatR.SimpleInjector.Test.PipelineMultiCallToConstructorTests;
 
 namespace AdaskoTheBeAsT.MediatR.SimpleInjector.Test;

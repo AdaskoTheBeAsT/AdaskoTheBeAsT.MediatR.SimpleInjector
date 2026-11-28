@@ -14,7 +14,6 @@ using Moq;
 using SimpleInjector;
 using SimpleInjector.Lifestyles;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace AdaskoTheBeAsT.MediatR.SimpleInjector.AspNet.Test
 {

@@ -9,9 +9,6 @@ using MediatR.Pipeline;
 using Microsoft.Extensions.Logging;
 using SimpleInjector;
 using Xunit;
-#if NET462_OR_GREATER
-using Xunit.Abstractions;
-#endif
 
 namespace AdaskoTheBeAsT.MediatR.SimpleInjector.Test;
 
@@ -58,12 +55,7 @@ public class PipelineTests(ITestOutputHelper output)
         var mediator = container.GetInstance<IMediator>();
 
 #pragma warning disable CC0021 // Use nameof
-#if NET8_0_OR_GREATER
         var response = await mediator.Send(new Ping { Message = "Ping" }, TestContext.Current.CancellationToken);
-#endif
-#if NET462_OR_GREATER
-        var response = await mediator.Send(new Ping { Message = "Ping" });
-#endif
 #pragma warning restore CC0021 // Use nameof
 
         response.Message.Should().Be("Ping Pong");
@@ -125,12 +117,7 @@ public class PipelineTests(ITestOutputHelper output)
         var mediator = container.GetInstance<IMediator>();
 
 #pragma warning disable CC0021 // Use nameof
-#if NET8_0_OR_GREATER
         var response = await mediator.Send(new Ping { Message = "Ping" }, TestContext.Current.CancellationToken);
-#endif
-#if NET462_OR_GREATER
-        var response = await mediator.Send(new Ping { Message = "Ping" });
-#endif
 #pragma warning restore CC0021 // Use nameof
 
         response.Message.Should().Be("Ping Pong");
@@ -189,12 +176,7 @@ public class PipelineTests(ITestOutputHelper output)
         var mediator = container.GetInstance<IMediator>();
 
 #pragma warning disable CC0021 // Use nameof
-#if NET8_0_OR_GREATER
         var response = await mediator.Send(new Ping { Message = "Ping" }, TestContext.Current.CancellationToken);
-#endif
-#if NET462_OR_GREATER
-        var response = await mediator.Send(new Ping { Message = "Ping" });
-#endif
 #pragma warning restore CC0021 // Use nameof
 
         response.Message.Should().Be("Ping Pong");
@@ -259,12 +241,7 @@ public class PipelineTests(ITestOutputHelper output)
         var mediator = container.GetInstance<IMediator>();
 
 #pragma warning disable CC0021 // Use nameof
-#if NET8_0_OR_GREATER
         var response = await mediator.Send(new Ping { Message = "Ping" }, TestContext.Current.CancellationToken);
-#endif
-#if NET462_OR_GREATER
-        var response = await mediator.Send(new Ping { Message = "Ping" });
-#endif
 #pragma warning restore CC0021 // Use nameof
 
         response.Message.Should().Be("Ping Pong");
@@ -335,12 +312,7 @@ public class PipelineTests(ITestOutputHelper output)
         var mediator = container.GetInstance<IMediator>();
 
 #pragma warning disable CC0021 // Use nameof
-#if NET8_0_OR_GREATER
         var response = await mediator.Send(new Ping { Message = "Ping" }, TestContext.Current.CancellationToken);
-#endif
-#if NET462_OR_GREATER
-        var response = await mediator.Send(new Ping { Message = "Ping" });
-#endif
 #pragma warning restore CC0021 // Use nameof
 
         response.Message.Should().Be("Ping Pong");
@@ -402,7 +374,8 @@ public class PipelineTests(ITestOutputHelper output)
                     Message = "Ping",
 #pragma warning restore CC0021 // Use nameof
                     ThrowAction = msg => throw new Exception(msg.Message + " Thrown"),
-                });
+                },
+                TestContext.Current.CancellationToken);
 #pragma warning restore S3626 // Jump statements should not be redundant
 
         await action.Should().ThrowAsync<Exception>();
@@ -456,7 +429,8 @@ public class PipelineTests(ITestOutputHelper output)
                     Message = "Ping",
 #pragma warning restore CC0021 // Use nameof
                     ThrowAction = msg => throw new SystemException(msg.Message + " Thrown"),
-                });
+                },
+                TestContext.Current.CancellationToken);
 #pragma warning restore S3626 // Jump statements should not be redundant
 
         await action.Should().ThrowAsync<SystemException>();
@@ -502,12 +476,7 @@ public class PipelineTests(ITestOutputHelper output)
         var mediator = container.GetInstance<IMediator>();
 
 #pragma warning disable CC0021 // Use nameof
-#if NET8_0_OR_GREATER
         var response = await mediator.Send(new Ping { Message = "Ping" }, TestContext.Current.CancellationToken);
-#endif
-#if NET462_OR_GREATER
-        var response = await mediator.Send(new Ping { Message = "Ping" });
-#endif
 #pragma warning restore CC0021 // Use nameof
 
         response.Message.Should().Be("Ping Pong");
@@ -524,12 +493,7 @@ public class PipelineTests(ITestOutputHelper output)
         logger.Messages.Clear();
 
 #pragma warning disable CC0021 // Use nameof
-#if NET8_0_OR_GREATER
         var zingResponse = await mediator.Send(new Zing { Message = "Zing" }, TestContext.Current.CancellationToken);
-#endif
-#if NET462_OR_GREATER
-        var zingResponse = await mediator.Send(new Zing { Message = "Zing" });
-#endif
 #pragma warning restore CC0021 // Use nameof
 
         zingResponse.Message.Should().Be("Zing Zong");

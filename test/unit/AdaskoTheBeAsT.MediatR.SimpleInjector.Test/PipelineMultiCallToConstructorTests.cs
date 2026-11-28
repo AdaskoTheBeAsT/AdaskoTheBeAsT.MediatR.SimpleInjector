@@ -8,9 +8,6 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using SimpleInjector;
 using Xunit;
-#if NET462_OR_GREATER
-using Xunit.Abstractions;
-#endif
 
 namespace AdaskoTheBeAsT.MediatR.SimpleInjector.Test;
 
@@ -54,12 +51,7 @@ public class PipelineMultiCallToConstructorTests(ITestOutputHelper output)
             });
 
         var mediator = container.GetInstance<IMediator>();
-#if NET8_0_OR_GREATER
         var response = await mediator.Send(new ConstructorTestRequest { Message = "ConstructorPing" }, TestContext.Current.CancellationToken);
-#endif
-#if NET462_OR_GREATER
-        var response = await mediator.Send(new ConstructorTestRequest { Message = "ConstructorPing" });
-#endif
 
         response.Message.Should().Be("ConstructorPing ConstructorPong");
 
@@ -110,21 +102,12 @@ public class PipelineMultiCallToConstructorTests(ITestOutputHelper output)
             });
 
         var mediator = container.GetInstance<IMediator>();
-#if NET8_0_OR_GREATER
         await foreach (var item in mediator.CreateStream(
                            new StreamConstructorTestRequest { Message = "ConstructorPing" },
                            TestContext.Current.CancellationToken))
         {
             item.Message.Should().Be("ConstructorPing ConstructorPong");
         }
-#endif
-#if NET462_OR_GREATER
-        await foreach (var item in mediator.CreateStream(
-                           new StreamConstructorTestRequest { Message = "ConstructorPing" }))
-        {
-            item.Message.Should().Be("ConstructorPing ConstructorPong");
-        }
-#endif
 
         logger.Messages.Should().BeEquivalentTo(
             "StreamConstructorTestBehavior before", "Handler");

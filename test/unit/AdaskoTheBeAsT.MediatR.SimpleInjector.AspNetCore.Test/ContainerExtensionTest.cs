@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using SimpleInjector;
 using Xunit;
-#if NET462_OR_GREATER
+#if NET472_OR_GREATER
 using Xunit.Abstractions;
 #endif
 
