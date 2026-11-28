@@ -16,7 +16,7 @@ public class DerivedPingHandler : IRequestHandler<DerivedPing, Pong>
 
     public Task<Pong> Handle(DerivedPing request, CancellationToken cancellationToken)
     {
-#if NET462_OR_GREATER
+#if NET472_OR_GREATER
         if (request is null)
         {
             throw new ArgumentNullException(nameof(request));

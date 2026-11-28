@@ -16,7 +16,7 @@ public class ZingHandler : IRequestHandler<Zing, Zong>
 
     public Task<Zong> Handle(Zing request, CancellationToken cancellationToken)
     {
-#if NET462_OR_GREATER
+#if NET472_OR_GREATER
         if (request is null)
         {
             throw new ArgumentNullException(nameof(request));

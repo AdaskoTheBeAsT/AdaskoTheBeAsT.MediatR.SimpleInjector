@@ -13,7 +13,6 @@
     <File Path=".editorconfig" />
     <File Path=".gitignore" />
     <File Path=".runsettings" />
-    <File Path="AdaskoTheBeAsT.MediatR.SimpleInjector.sln.DotSettings" />
     <File Path="AdaskoTheBeAsT.ruleset" />
     <File Path="azure-pipelines.yml" />
     <File Path="coverage.settings.xml" />

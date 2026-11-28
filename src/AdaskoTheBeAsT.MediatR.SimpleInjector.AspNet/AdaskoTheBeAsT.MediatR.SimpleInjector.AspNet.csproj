@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net462;net47;net471;net472;net48;net481</TargetFrameworks>
+    <TargetFrameworks>net481;net48;net472</TargetFrameworks>
     <ProjectGuid>92A84247-5189-4EBD-9D85-15392D85E4B1</ProjectGuid>
   </PropertyGroup>
 
@@ -20,7 +20,7 @@
     <Copyright>Adam "AdaskoTheBeAsT" Pluciński</Copyright>
     <PackageTags>MediatR;SimpleInjector</PackageTags>
     <PackageReleaseNotes>
-      - update to .net 10
+      - update to .net 11
     </PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
