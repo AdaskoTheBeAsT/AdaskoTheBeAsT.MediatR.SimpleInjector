@@ -361,3 +361,8 @@ NDependOut/
 # Local secrets consumed by test runs (MEDIATR_LICENSE_KEY etc.)
 .env
 !.env.example
+
+# Code coverage output
+coverage.xml
+coverage-report/
+coverage-intermediate/
